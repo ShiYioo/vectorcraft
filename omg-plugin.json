@@ -1,0 +1,47 @@
+{
+  "name": "vectorcraft",
+  "displayName": {
+    "en": "VectorCraft",
+    "zh-CN": "矢量工坊"
+  },
+  "version": "0.1.0",
+  "description": {
+    "en": "Interactive SVG icon and HUD vector editor with Bezier editing, PNG export, and agent SVG tools.",
+    "zh-CN": "交互式游戏图标与 HUD 矢量编辑器，支持贝塞尔锚点编辑、多倍率 PNG 导出及智能体 SVG 工具。"
+  },
+  "about": {
+    "en": "Design crisp game icons, badges, skill frames, and 9-slice HUD elements directly inside OhMyGame. VectorCraft combines a live interactive SVG editor (grid snap, transform handles, Bezier anchor dragging, palette recolor, and 1x-4x PNG rasterization) with scriptable agent entries to create, inspect, edit, and batch-recolor SVG assets across rarity tiers.",
+    "zh-CN": "在 OhMyGame 中直接制作清晰锐利的游戏图标、徽章、技能框与九宫格 HUD 界面元素。矢量工坊结合了实时交互 SVG 编辑器（网格吸附、缩放与贝塞尔曲线手柄拖拽、一键换色与多倍率 PNG 栅格化导出）和智能体命令，方便快速创建、检查、修改矢量图形并批量生成不同品质的配色变体。"
+  },
+  "homepage": "https://github.com/ShiYioo/vectorcraft",
+  "icon": "assets/icon.svg",
+  "categories": ["art", "design"],
+  "entries": "./entries.mjs",
+  "pages": [
+    {
+      "id": "studio",
+      "place": "project",
+      "area": "center",
+      "file": "ui/studio.html",
+      "title": {
+        "en": "VectorCraft",
+        "zh-CN": "矢量工坊"
+      }
+    }
+  ],
+  "skills": "skills",
+  "try": [
+    {
+      "en": "Create a 64x64 golden skill frame and a glowing heart HUD icon in assets/ui/",
+      "zh-CN": "在 assets/ui/ 中创建一个 64x64 的金色技能框和一个发光爱心 HUD 图标"
+    },
+    {
+      "en": "Inspect our sword icon SVG and generate Rare (blue) and Legendary (gold) recolored variants",
+      "zh-CN": "检查项目中的宝剑 SVG 图标，并生成稀有（蓝）与传说（金）配色变体"
+    },
+    {
+      "en": "Build a beveled 9-slice RPG button SVG with dark slate fill and amber rim",
+      "zh-CN": "制作一个深石板色填充、琥珀金描边的九宫格 RPG 按钮 SVG"
+    }
+  ]
+}

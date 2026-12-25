@@ -1,0 +1,706 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>VectorCraft</title>
+    <link rel="stylesheet" href="/_ohmygame/plugin-ui.css" />
+    <script type="module" src="/_ohmygame/ui/1/index.js"></script>
+    <style>
+      :root {
+        --vc-brand: #6366f1;
+        --vc-brand-ink: #a5b4fc;
+        --vc-handle: #38bdf8;
+        --vc-bezier: #f59e0b;
+        --omg-accent: var(--vc-brand);
+      }
+      :root[data-appearance="light"] {
+        --vc-brand: #4f46e5;
+        --vc-brand-ink: #4338ca;
+        --vc-handle: #0284c7;
+        --vc-bezier: #d97706;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        background: var(--color-surface);
+        color: var(--color-text);
+        font-family: var(--font-sans);
+        font-size: var(--text-md);
+      }
+
+      .vc-shell {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        min-height: 100vh;
+        background: var(--color-surface);
+      }
+
+      .vc-topbar {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: var(--space-2);
+        padding: var(--space-2) var(--space-3);
+        background: var(--color-surface);
+        border-bottom: 1px solid var(--color-border);
+      }
+
+      .vc-file-pick {
+        min-width: 150px;
+        flex: 1 1 160px;
+        max-width: 280px;
+      }
+
+      .vc-vb-pick {
+        width: 112px;
+      }
+
+      .vc-topbar-actions {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: var(--space-1);
+        margin-left: auto;
+      }
+
+      .vc-dirty-dot {
+        display: inline-block;
+        width: 7px;
+        height: 7px;
+        border-radius: 999px;
+        background: var(--color-warning);
+        margin-right: 4px;
+      }
+
+      .vc-status-strip {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-2);
+        padding: 4px var(--space-3);
+        font-size: var(--text-xs);
+        color: var(--color-text-secondary);
+        background: var(--color-stage);
+        border-bottom: 1px solid var(--color-hairline);
+      }
+
+      .vc-status-msg {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        min-width: 0;
+      }
+
+      .vc-main {
+        display: grid;
+        grid-template-columns: 44px minmax(0, 1fr) 276px;
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow: hidden;
+      }
+
+      @media (max-width: 820px) {
+        .vc-shell {
+          height: auto;
+        }
+        .vc-main {
+          grid-template-columns: 1fr;
+          grid-template-rows: auto minmax(340px, 54vh) auto;
+          overflow: visible;
+        }
+      }
+
+      /* Left tool rail */
+      .vc-tools {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+        padding: var(--space-2) 4px;
+        background: var(--color-surface);
+        border-right: 1px solid var(--color-border);
+      }
+
+      @media (max-width: 820px) {
+        .vc-tools {
+          flex-direction: row;
+          flex-wrap: wrap;
+          justify-content: flex-start;
+          border-right: none;
+          border-bottom: 1px solid var(--color-border);
+          padding: var(--space-1) var(--space-2);
+        }
+      }
+
+      .vc-tool-btn {
+        width: 32px;
+        height: 32px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid transparent;
+        border-radius: var(--radius-sm);
+        background: transparent;
+        color: var(--color-text-secondary);
+        cursor: pointer;
+        transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
+      }
+
+      .vc-tool-btn:hover {
+        background: var(--color-hover);
+        color: var(--color-text);
+      }
+
+      .vc-tool-btn[aria-pressed="true"] {
+        background: color-mix(in srgb, var(--vc-brand) 18%, var(--color-surface));
+        border-color: color-mix(in srgb, var(--vc-brand) 48%, var(--color-border));
+        color: var(--vc-brand-ink);
+      }
+
+      .vc-tool-sep {
+        width: 24px;
+        height: 1px;
+        background: var(--color-hairline);
+        margin: 3px 0;
+      }
+
+      @media (max-width: 820px) {
+        .vc-tool-sep {
+          width: 1px;
+          height: 20px;
+          margin: 0 3px;
+        }
+      }
+
+      /* Center stage */
+      .vc-stage-wrap {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        min-height: 0;
+        background: var(--color-stage);
+        overflow: hidden;
+      }
+
+      .vc-stage-hud {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: var(--space-2);
+        padding: 6px var(--space-3);
+        background: var(--color-surface);
+        border-bottom: 1px solid var(--color-hairline);
+        font-size: var(--text-xs);
+      }
+
+      .vc-pill-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 3px 8px;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--color-border);
+        background: var(--color-surface-raised);
+        color: var(--color-text-secondary);
+        font-size: var(--text-xs);
+        font-family: var(--font-sans);
+        cursor: pointer;
+      }
+
+      .vc-pill-btn:hover {
+        background: var(--color-hover);
+        color: var(--color-text);
+      }
+
+      .vc-pill-btn[aria-pressed="true"] {
+        border-color: var(--vc-brand);
+        color: var(--vc-brand-ink);
+        background: color-mix(in srgb, var(--vc-brand) 14%, var(--color-surface-raised));
+      }
+
+      .vc-viewport {
+        position: relative;
+        flex: 1 1 auto;
+        min-height: 260px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-user-select: none;
+        touch-action: none;
+        cursor: default;
+        background-image:
+          linear-gradient(45deg, color-mix(in srgb, var(--color-border) 38%, transparent) 25%, transparent 25%),
+          linear-gradient(-45deg, color-mix(in srgb, var(--color-border) 38%, transparent) 25%, transparent 25%),
+          linear-gradient(45deg, transparent 75%, color-mix(in srgb, var(--color-border) 38%, transparent) 75%),
+          linear-gradient(-45deg, transparent 75%, color-mix(in srgb, var(--color-border) 38%, transparent) 75%);
+        background-size: 16px 16px;
+        background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+      }
+
+      .vc-canvas-layer {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        pointer-events: none;
+      }
+
+      .vc-artboard-frame {
+        position: relative;
+        box-shadow: var(--shadow-float), 0 0 0 1px var(--color-border-strong);
+        background: transparent;
+        pointer-events: auto;
+        transform-origin: center center;
+      }
+
+      .vc-artboard-svg {
+        display: block;
+        width: 100%;
+        height: 100%;
+        overflow: visible;
+      }
+
+      .vc-overlay-svg {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        overflow: visible;
+        pointer-events: none;
+      }
+
+      .vc-overlay-svg .vc-handle {
+        pointer-events: auto;
+        cursor: pointer;
+      }
+
+      .vc-code-drawer {
+        border-top: 1px solid var(--color-border);
+        background: var(--color-surface);
+        padding: var(--space-2) var(--space-3);
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-2);
+      }
+
+      .vc-code-drawer[hidden] {
+        display: none;
+      }
+
+      .vc-code-area {
+        width: 100%;
+        min-height: 120px;
+        max-height: 200px;
+        resize: vertical;
+        font-family: var(--font-mono);
+        font-size: var(--text-xs);
+        line-height: 1.45;
+        padding: var(--space-2);
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--color-border);
+        background: var(--color-stage);
+        color: var(--color-text);
+      }
+
+      /* Right inspector */
+      .vc-inspector {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-3);
+        padding: var(--space-3);
+        background: var(--color-surface);
+        border-left: 1px solid var(--color-border);
+        overflow-y: auto;
+        min-width: 0;
+      }
+
+      @media (max-width: 820px) {
+        .vc-inspector {
+          border-left: none;
+          border-top: 1px solid var(--color-border);
+          overflow-y: visible;
+        }
+      }
+
+      .vc-card {
+        background: var(--color-surface-raised);
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-md);
+        padding: var(--space-2);
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-2);
+      }
+
+      .vc-card-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-2);
+        font-size: var(--text-xs);
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--color-text-secondary);
+      }
+
+      .vc-layers {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        max-height: 200px;
+        overflow-y: auto;
+      }
+
+      .vc-layer-row {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 6px;
+        border-radius: var(--radius-sm);
+        border: 1px solid transparent;
+        cursor: pointer;
+        font-size: var(--text-sm);
+        min-width: 0;
+      }
+
+      .vc-layer-row:hover {
+        background: var(--color-hover);
+      }
+
+      .vc-layer-row.selected {
+        background: color-mix(in srgb, var(--vc-brand) 16%, var(--color-surface));
+        border-color: color-mix(in srgb, var(--vc-brand) 42%, var(--color-border));
+      }
+
+      .vc-layer-tag {
+        font-family: var(--font-mono);
+        font-size: 10px;
+        padding: 1px 4px;
+        border-radius: 4px;
+        background: var(--color-stage);
+        color: var(--color-text-secondary);
+        border: 1px solid var(--color-hairline);
+        flex-shrink: 0;
+      }
+
+      .vc-layer-name {
+        flex: 1 1 auto;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        min-width: 0;
+      }
+
+      .vc-mini-btn {
+        border: none;
+        background: transparent;
+        color: var(--color-text-secondary);
+        cursor: pointer;
+        padding: 2px 4px;
+        border-radius: 4px;
+        font-size: 11px;
+        line-height: 1;
+      }
+
+      .vc-mini-btn:hover {
+        background: var(--color-hover);
+        color: var(--color-text);
+      }
+
+      .vc-field-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px;
+      }
+
+      .vc-field {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        min-width: 0;
+      }
+
+      .vc-field.full {
+        grid-column: 1 / -1;
+      }
+
+      .vc-field label {
+        font-size: 11px;
+        color: var(--color-text-secondary);
+      }
+
+      .vc-field input[type="text"],
+      .vc-field input[type="number"] {
+        width: 100%;
+        min-width: 0;
+        padding: 4px 6px;
+        font-size: var(--text-sm);
+        font-family: var(--font-mono);
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--color-border);
+        background: var(--color-surface);
+        color: var(--color-text);
+      }
+
+      .vc-color-row {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .vc-color-row input[type="color"] {
+        width: 28px;
+        height: 26px;
+        padding: 1px;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--color-border);
+        background: var(--color-surface);
+        cursor: pointer;
+        flex-shrink: 0;
+      }
+
+      .vc-palette-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+
+      .vc-swatch {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 3px 6px;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--color-border);
+        background: var(--color-surface);
+        font-family: var(--font-mono);
+        font-size: 11px;
+        color: var(--color-text);
+        cursor: pointer;
+      }
+
+      .vc-swatch-dot {
+        width: 12px;
+        height: 12px;
+        border-radius: 3px;
+        border: 1px solid rgba(128, 128, 128, 0.4);
+      }
+
+      .vc-export-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+      }
+
+      .vc-template-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--space-2);
+        margin-top: var(--space-2);
+      }
+
+      .vc-template-card {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+        padding: var(--space-2);
+        border-radius: var(--radius-md);
+        border: 1px solid var(--color-border);
+        background: var(--color-surface-raised);
+        cursor: pointer;
+        color: var(--color-text);
+        font-size: var(--text-sm);
+      }
+
+      .vc-template-card:hover,
+      .vc-template-card.active {
+        border-color: var(--vc-brand);
+        background: color-mix(in srgb, var(--vc-brand) 12%, var(--color-surface-raised));
+      }
+
+      .vc-template-thumb {
+        width: 56px;
+        height: 56px;
+      }
+
+      .vc-hint {
+        font-size: var(--text-xs);
+        color: var(--color-text-secondary);
+        line-height: 1.4;
+      }
+    </style>
+  </head>
+  <body>
+    <omg-panel flush>
+      <div class="vc-shell">
+        <div class="vc-topbar">
+          <omg-select id="file-select" class="vc-file-pick" size="sm" aria-label="SVG file"></omg-select>
+          <omg-select id="vb-select" class="vc-vb-pick" size="sm" aria-label="ViewBox preset">
+            <option value="0 0 24 24">24×24</option>
+            <option value="0 0 64 64">64×64</option>
+            <option value="0 0 128 128">128×128</option>
+            <option value="0 0 256 256">256×256</option>
+            <option value="0 0 512 512">512×512</option>
+            <option value="0 0 128 48">128×48</option>
+          </omg-select>
+          <div class="vc-topbar-actions">
+            <omg-button id="btn-new" size="sm" variant="secondary"></omg-button>
+            <omg-button id="btn-save" size="sm" variant="primary"></omg-button>
+            <omg-button id="btn-attach" size="sm" variant="secondary"></omg-button>
+            <omg-button id="btn-copy" size="sm" variant="ghost"></omg-button>
+          </div>
+        </div>
+
+        <div class="vc-status-strip">
+          <div id="status-msg" class="vc-status-msg"></div>
+          <div id="coords-msg" style="font-family: var(--font-mono)">0, 0</div>
+        </div>
+
+        <div class="vc-main">
+          <!-- Left tool rail -->
+          <div class="vc-tools" id="tool-rail" role="toolbar" aria-label="Vector tools"></div>
+
+          <!-- Center interactive SVG stage -->
+          <div class="vc-stage-wrap">
+            <div class="vc-stage-hud">
+              <button type="button" class="vc-pill-btn" id="btn-grid" aria-pressed="true"></button>
+              <button type="button" class="vc-pill-btn" id="btn-snap" aria-pressed="true"></button>
+              <button type="button" class="vc-pill-btn" id="btn-undo"></button>
+              <button type="button" class="vc-pill-btn" id="btn-redo"></button>
+              <button type="button" class="vc-pill-btn" id="btn-zoom-out">−</button>
+              <span id="zoom-label" style="font-family: var(--font-mono); min-width: 42px; text-align: center">100%</span>
+              <button type="button" class="vc-pill-btn" id="btn-zoom-in">+</button>
+              <button type="button" class="vc-pill-btn" id="btn-zoom-fit"></button>
+              <button type="button" class="vc-pill-btn" id="btn-code" aria-pressed="false" style="margin-left: auto"></button>
+            </div>
+
+            <div class="vc-viewport" id="viewport">
+              <div class="vc-canvas-layer">
+                <div class="vc-artboard-frame" id="artboard-frame">
+                  <svg class="vc-artboard-svg" id="stage-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"></svg>
+                  <svg class="vc-overlay-svg" id="overlay-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"></svg>
+                </div>
+              </div>
+            </div>
+
+            <div class="vc-code-drawer" id="code-drawer" hidden>
+              <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
+                <span style="font-size: var(--text-xs); font-weight: 600" id="code-title">SVG</span>
+                <div style="display: flex; gap: 6px">
+                  <omg-button id="btn-apply-code" size="sm" variant="primary"></omg-button>
+                </div>
+              </div>
+              <textarea id="code-area" class="vc-code-area" spellcheck="false"></textarea>
+            </div>
+          </div>
+
+          <!-- Right inspector -->
+          <div class="vc-inspector">
+            <div class="vc-card">
+              <div class="vc-card-head">
+                <span id="lbl-layers"></span>
+                <div style="display: flex; gap: 2px">
+                  <button type="button" class="vc-mini-btn" id="btn-layer-up" title="Up">↑</button>
+                  <button type="button" class="vc-mini-btn" id="btn-layer-down" title="Down">↓</button>
+                  <button type="button" class="vc-mini-btn" id="btn-layer-dup" title="Duplicate">⧉</button>
+                  <button type="button" class="vc-mini-btn" id="btn-layer-del" title="Delete">✕</button>
+                </div>
+              </div>
+              <div class="vc-layers" id="layers-list"></div>
+            </div>
+
+            <div class="vc-card" id="geom-card">
+              <div class="vc-card-head"><span id="lbl-geometry"></span><span id="sel-badge" style="font-family: var(--font-mono)"></span></div>
+              <div class="vc-field-grid" id="geom-fields"></div>
+            </div>
+
+            <div class="vc-card" id="style-card">
+              <div class="vc-card-head"><span id="lbl-appearance"></span></div>
+              <div class="vc-field-grid">
+                <div class="vc-field full">
+                  <label id="lbl-fill"></label>
+                  <div class="vc-color-row">
+                    <input type="color" id="inp-fill-color" value="#38bdf8" />
+                    <input type="text" id="inp-fill-text" value="#38bdf8" />
+                    <button type="button" class="vc-pill-btn" id="btn-fill-none">None</button>
+                  </div>
+                </div>
+                <div class="vc-field full">
+                  <label id="lbl-stroke"></label>
+                  <div class="vc-color-row">
+                    <input type="color" id="inp-stroke-color" value="#0f172a" />
+                    <input type="text" id="inp-stroke-text" value="none" />
+                    <button type="button" class="vc-pill-btn" id="btn-stroke-none">None</button>
+                  </div>
+                </div>
+                <div class="vc-field">
+                  <label id="lbl-stroke-w"></label>
+                  <input type="number" id="inp-stroke-w" min="0" step="0.5" value="2" />
+                </div>
+                <div class="vc-field">
+                  <label id="lbl-opacity"></label>
+                  <input type="number" id="inp-opacity" min="0" max="1" step="0.05" value="1" />
+                </div>
+              </div>
+            </div>
+
+            <div class="vc-card">
+              <div class="vc-card-head"><span id="lbl-palette"></span></div>
+              <div class="vc-palette-list" id="palette-list"></div>
+              <div class="vc-hint" id="lbl-palette-hint"></div>
+            </div>
+
+            <div class="vc-card">
+              <div class="vc-card-head"><span id="lbl-export"></span></div>
+              <div class="vc-export-row">
+                <omg-button size="sm" variant="secondary" data-png-size="64">PNG 64</omg-button>
+                <omg-button size="sm" variant="secondary" data-png-size="128">PNG 128</omg-button>
+                <omg-button size="sm" variant="secondary" data-png-size="256">PNG 256</omg-button>
+                <omg-button size="sm" variant="secondary" data-png-size="512">PNG 512</omg-button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </omg-panel>
+
+    <!-- New SVG Template Dialog -->
+    <omg-dialog id="new-dialog">
+      <div style="display: flex; flex-direction: column; gap: 10px">
+        <omg-input id="new-file-path" value="assets/ui/icon.svg"></omg-input>
+        <div class="vc-template-grid" id="template-grid"></div>
+      </div>
+      <div slot="footer" style="display: flex; justify-content: flex-end; gap: 8px">
+        <omg-button id="btn-new-cancel" variant="ghost" size="sm"></omg-button>
+        <omg-button id="btn-new-confirm" variant="primary" size="sm"></omg-button>
+      </div>
+    </omg-dialog>
+
+    <!-- Recolor Dialog -->
+    <omg-dialog id="recolor-dialog">
+      <div style="display: flex; flex-direction: column; gap: 10px">
+        <div class="vc-color-row">
+          <span id="recolor-from-label" style="font-family: var(--font-mono)"></span>
+          <span>→</span>
+          <input type="color" id="recolor-to-color" value="#f59e0b" />
+          <input type="text" id="recolor-to-text" value="#f59e0b" style="width: 110px; padding: 4px 6px; border: 1px solid var(--color-border); border-radius: var(--radius-sm); background: var(--color-surface); color: var(--color-text); font-family: var(--font-mono)" />
+        </div>
+      </div>
+      <div slot="footer" style="display: flex; justify-content: flex-end; gap: 8px">
+        <omg-button id="btn-recolor-cancel" variant="ghost" size="sm"></omg-button>
+        <omg-button id="btn-recolor-apply" variant="primary" size="sm"></omg-button>
+      </div>
+    </omg-dialog>
+
+    <script type="module" src="studio.js"></script>
+  </body>
+</html>

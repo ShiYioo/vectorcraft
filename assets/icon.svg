@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="vc-bg" x1="6" y1="4" x2="58" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#6366f1" />
+      <stop offset="55%" stop-color="#4f46e5" />
+      <stop offset="100%" stop-color="#312e81" />
+    </linearGradient>
+    <linearGradient id="vc-nib" x1="18" y1="14" x2="46" y2="50" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="100%" stop-color="#dbeafe" />
+    </linearGradient>
+    <linearGradient id="vc-curve" x1="12" y1="46" x2="52" y2="18" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38bdf8" />
+      <stop offset="100%" stop-color="#a5f3fc" />
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="url(#vc-bg)" />
+  <rect x="1" y="1" width="62" height="62" rx="13" stroke="#ffffff" stroke-opacity="0.24" stroke-width="1.5" />
+  <!-- Bezier curve arc with thick visible stroke -->
+  <path d="M 14 48 C 14 22, 50 42, 50 16" stroke="url(#vc-curve)" stroke-width="5" stroke-linecap="round" />
+  <!-- Sculpted pen nib shadow -->
+  <path d="M 32 15 L 44 37 L 36 49 L 28 49 L 20 37 Z" fill="#1e1b4b" fill-opacity="0.34" transform="translate(0 3)" />
+  <!-- Sculpted pen nib -->
+  <path d="M 32 14 L 44 36 L 36 48 L 28 48 L 20 36 Z" fill="url(#vc-nib)" />
+  <path d="M 32 14 L 44 36 L 36 48 L 32 48 Z" fill="#c7d2fe" fill-opacity="0.5" />
+  <!-- Nib slit and ink eye -->
+  <rect x="30.5" y="15" width="3" height="17" rx="1.5" fill="#4338ca" />
+  <circle cx="32" cy="34" r="4.5" fill="#4338ca" />
+  <!-- Anchor point handles -->
+  <rect x="10" y="44" width="8" height="8" rx="2.5" fill="#ffffff" stroke="#0284c7" stroke-width="2.5" />
+  <rect x="46" y="12" width="8" height="8" rx="2.5" fill="#ffffff" stroke="#0284c7" stroke-width="2.5" />
+</svg>
